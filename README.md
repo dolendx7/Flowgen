@@ -1,702 +1,229 @@
-<div align="center">
-
-```text
- ███████╗██╗      ██████╗ ██╗    ██╗ ██████╗ ███████╗███╗   ██╗
- ██╔════╝██║     ██╔═══██╗██║    ██║██╔════╝ ██╔════╝████╗  ██║
- █████╗  ██║     ██║   ██║██║ █╗ ██║██║  ███╗█████╗  ██╔██╗ ██║
- ██╔══╝  ██║     ██║   ██║██║███╗██║██║   ██║██╔══╝  ██║╚██╗██║
- ██║     ███████╗╚██████╔╝╚███╔███╔╝╚██████╔╝███████╗██║ ╚████║
- ╚═╝     ╚══════╝ ╚═════╝  ╚══╝╚══╝  ╚═════╝ ╚══════╝╚═╝  ╚═══╝
-```
-
 # FlowGen
 
-### The Intelligent Workforce Operating System
+FlowGen is a multi-tenant workforce platform with separate portals for organization administrators, HR managers, employees, and interns. It combines project and task management, attendance, meetings, messaging, notifications, and an AI assistant in a React frontend with Node.js and Django services.
 
-[![MIT License](https://img.shields.io/badge/License-MIT-06B6D4?style=for-the-badge)](LICENSE)
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
-[![Node.js](https://img.shields.io/badge/Node.js-Express-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://mongodb.com)
-[![Django](https://img.shields.io/badge/Python-Django-092E20?style=for-the-badge&logo=django&logoColor=white)](https://python.org)
-[![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?style=for-the-badge&logo=vercel)](https://vercel.com)
-[![Render](https://img.shields.io/badge/API-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://render.com)
+## Overview
 
-> One platform for every role in your organization — admins, HR, employees, and interns — unified under a real-time, AI-powered workspace.
+Organizations use FlowGen to manage members and teams, track projects and tasks, schedule meetings, record attendance, exchange messages, and provide role-based access to operational features.
 
-</div>
+The repository contains three applications:
 
----
+- A React and Vite frontend
+- A Node.js and Express REST API with Socket.io
+- A Python and Django AI service
 
-## 🌟 Overview
+## Key Features
 
-FlowGen is a full-stack, multi-tenant SaaS platform designed to replace fragmented workplace tooling with a single intelligent workforce operating system.
+- Role-specific organization administrator, HR, employee, and intern portals
+- Organization and member management
+- Project, team, sprint, task, and milestone tracking
+- Real-time notifications and Socket.io communication
+- Attendance check-in and check-out
+- Meeting scheduling and organization alerts
+- Direct messaging and team chat
+- JWT access and refresh-token authentication
+- FlowBot chat backed by the Django service
+- MongoDB-backed multi-organization data isolation
 
-It brings together:
+## Technologies Used
 
-- HR operations and employee management
-- project tracking and team coordination
-- attendance and meetings
-- live chat and notifications
-- AI-powered assistance through FlowBot
-- role-based access for every user type
+| Area | Technologies |
+| --- | --- |
+| Frontend | React 19, Vite, Tailwind CSS, Zustand, TanStack Query, Socket.io Client, Recharts |
+| Backend | Node.js, Express, Mongoose, Socket.io, JWT, Zod, Nodemailer |
+| AI service | Python, Django, Django REST Framework, Gunicorn |
+| Database | MongoDB Atlas, SQLite for Django chat data |
+| Deployment | Vercel for the frontend and Render for backend services |
 
-FlowGen is built for organizations that want a modern digital workplace without stitching together multiple tools for communication, operations, and productivity.
-
-### Key Differentiators
-
-| Capability | What it means |
-| :--- | :--- |
-| 🏢 Multi-tenant | Every organization is isolated with separate data, branding, and members |
-| 🎭 Role-based portals | Each user sees only what they need based on role |
-| ⚡ Real-time workflows | Live updates across chats, notifications, attendance, and dashboards |
-| 🤖 AI-native | FlowBot helps with tasks, deadlines, meeting context, and workflow insights |
-| 📧 Branded communications | Premium email templates for invites, resets, and alerts |
-| 🔐 Secure auth | JWT + cookie authentication with access/refresh rotation |
-
----
-
-## 🏗️ System Architecture
+## Architecture
 
 ```mermaid
-graph TB
-    subgraph USERS["👥 User Portals"]
-        U1["👑 Org Admin"]
-        U2["🧑‍💼 HR Manager"]
-        U3["👷 Employee"]
-        U4["🎓 Intern"]
-    end
-
-    subgraph CLIENT["⚛️ React Frontend · Vercel"]
-        FE["Single Page App\nVite 8 · React 19 · Tailwind"]
-        WS_C["Socket.io Client"]
-        ZS["Zustand Store"]
-        TQ["TanStack Query Cache"]
-    end
-
-    subgraph SERVER["🟢 Node.js API · Render"]
-        API["19 REST Route Groups"]
-        WS_S["Socket.io Gateway"]
-        AUTH["JWT Auth Middleware"]
-        MAIL["Nodemailer SMTP"]
-        CRON["node-cron Jobs"]
-        RATE["Rate Limiter"]
-    end
-
-    subgraph AI["🐍 Django AI Service · Render"]
-        BOT["FlowBot Engine"]
-        GEMINI["Gemini API Integration"]
-        ANALYTICS["ML Analytics"]
-        FB["Fallback Layer"]
-    end
-
-    subgraph DATA["💾 Data Layer"]
-        MDB[("🍃 MongoDB Atlas\nPrimary DB")]
-        SQLITE[("🗃️ SQLite\nAI Local DB")]
-    end
-
-    USERS --> CLIENT
-    CLIENT -->|"HTTPS REST"| API
-    CLIENT <-->|"WebSocket"| WS_S
-    FE --> ZS
-    FE --> TQ
-    WS_C <--> WS_S
-    API --> AUTH
-    API --> RATE
-    API --> MDB
-    API --> MAIL
-    API --> CRON
-    API <-->|"Internal API"| BOT
-    BOT --> GEMINI
-    BOT --> ANALYTICS
-    BOT --> FB
-    BOT --> SQLITE
-
-    style USERS fill:#0F172A,stroke:#475569,color:#94A3B8
-    style CLIENT fill:#0C1A2E,stroke:#3B82F6,color:#93C5FD
-    style SERVER fill:#0A1F0A,stroke:#22C55E,color:#86EFAC
-    style AI fill:#1A0A2E,stroke:#A855F7,color:#D8B4FE
-    style DATA fill:#1A1200,stroke:#EAB308,color:#FDE047
+flowchart LR
+    Client[React Frontend] --> API[Node.js / Express API]
+    Client <-->|WebSocket| API
+    API --> MongoDB[(MongoDB Atlas)]
+    API <-->|REST| AI[Django AI Service]
+    AI --> SQLite[(SQLite)]
+    API --> Mail[Nodemailer SMTP]
 ```
 
----
+The React application sends REST requests to the Express API and maintains real-time connections through Socket.io. The API applies organization context and role authorization to its Mongoose models and routes. The Django service exposes chat and analytics endpoints and can call the Node.js API for workspace data.
 
-## 🎭 Portals & Role System
-
-FlowGen ships with four role-specific portals, each tailored to the needs of the user performing that role.
-
-```mermaid
-flowchart TD
-    LOGIN["🔐 Login / Register"] --> DETECT{"Role Detection\nvia JWT Claim"}
-
-    DETECT -->|"org_admin"| ORG["👑 ORG ADMIN PORTAL"]
-    DETECT -->|"hr_manager"| HR["🧑‍💼 HR PORTAL"]
-    DETECT -->|"employee"| EMP["👷 EMPLOYEE PORTAL"]
-    DETECT -->|"intern"| INT["🎓 INTERN PORTAL"]
-
-    ORG --> ORG1["📊 Analytics Dashboard"]
-    ORG --> ORG2["👥 Member Management"]
-    ORG --> ORG3["📁 Projects Overview"]
-    ORG --> ORG4["💳 Billing & Plans"]
-    ORG --> ORG5["⚙️ Org Settings"]
-
-    HR --> HR1["🏠 HR Dashboard"]
-    HR --> HR2["👫 Teams Management"]
-    HR --> HR3["📅 Attendance Reports"]
-    HR --> HR4["📆 Meetings & Calendar"]
-    HR --> HR5["⚠️ Smart Alerts"]
-    HR --> HR6["📋 Onboarding Reports"]
-
-    EMP --> EMP1["🏠 Employee Dashboard"]
-    EMP --> EMP2["📋 Kanban Task Board"]
-    EMP --> EMP3["📆 Calendar"]
-    EMP --> EMP4["💬 Team Chat"]
-    EMP --> EMP5["📬 Inbox / Messages"]
-
-    INT --> INT1["🏠 Intern Dashboard"]
-    INT --> INT2["📚 Learning Path"]
-    INT --> INT3["🤝 Mentor Connect"]
-    INT --> INT4["📋 My Tasks"]
-
-    style LOGIN fill:#1E293B,stroke:#06B6D4,color:#67E8F9
-    style DETECT fill:#1E293B,stroke:#F59E0B,color:#FCD34D
-    style ORG fill:#1E1B4B,stroke:#818CF8,color:#C7D2FE
-    style HR fill:#1A2E1A,stroke:#4ADE80,color:#BBF7D0
-    style EMP fill:#1C1917,stroke:#FB923C,color:#FED7AA
-    style INT fill:#1E1A2E,stroke:#C084FC,color:#E9D5FF
-```
-
----
-
-## ✅ Feature Matrix
-
-| Feature | 👑 Org Admin | 🧑‍💼 HR | 👷 Employee | 🎓 Intern |
-| :--- | :---: | :---: | :---: | :---: |
-| **Analytics Dashboard** | ✅ Full | ✅ Limited | ❌ | ❌ |
-| **Member Management** | ✅ Full | ✅ View | ❌ | ❌ |
-| **Team Creation & Edit** | ❌ | ✅ | ❌ | ❌ |
-| **Project Tracking** | ✅ | ✅ | ✅ Read | ❌ |
-| **Kanban Task Board** | ❌ | ❌ | ✅ | ✅ |
-| **AI FlowBot** | ❌ | ❌ | ✅ | ✅ |
-| **Attendance Logging** | ❌ | ✅ Manage | ✅ Log own | ✅ Log own |
-| **Smart HR Alerts** | ❌ | ✅ | ❌ | ❌ |
-| **Meetings & Calendar** | ❌ | ✅ Full | ✅ View | ✅ View |
-| **Live Chat** | ✅ | ✅ | ✅ | ✅ |
-| **Inbox / Messaging** | ✅ | ✅ | ✅ | ✅ |
-| **Learning Path** | ❌ | ❌ | ❌ | ✅ |
-| **Mentor Connect** | ❌ | ❌ | ❌ | ✅ |
-| **Billing & Plans** | ✅ | ❌ | ❌ | ❌ |
-| **Org Settings** | ✅ | ❌ | ❌ | ❌ |
-| **Reports Export** | ❌ | ✅ | ❌ | ❌ |
-
----
-
-## 🛠️ Tech Stack
-
-```mermaid
-graph LR
-    subgraph FE["Frontend"]
-        R["⚛️ React 19"]
-        V["⚡ Vite 8"]
-        TW["🎨 Tailwind CSS"]
-        ZU["🐻 Zustand"]
-        TQ2["🔄 TanStack Query"]
-        FM["🎬 Framer Motion"]
-        SIO["🔌 Socket.io Client"]
-        RHF["📝 React Hook Form"]
-        ZOD["✅ Zod"]
-        RCH["📊 Recharts"]
-    end
-
-    subgraph BE["Backend"]
-        EX["🟢 Express 4"]
-        MG["🍃 Mongoose"]
-        JWT2["🔐 JWT"]
-        SK["🔌 Socket.io"]
-        NM["📧 Nodemailer"]
-        NC["⏰ node-cron"]
-        HLM["🪖 Helmet"]
-        MLT["📁 Multer"]
-        BCR["🔒 bcryptjs"]
-    end
-
-    subgraph AI2["AI Service"]
-        DJ["🐍 Django 5"]
-        DRF["🔧 DRF"]
-        WN["⚪ WhiteNoise"]
-        GN["🤖 Gemini API"]
-        GU["🦄 Gunicorn"]
-    end
-
-    subgraph DB["Data"]
-        MDB2["🍃 MongoDB Atlas"]
-        SQ["🗃️ SQLite"]
-    end
-```
-
-### Detailed Stack Table
-
-| Layer | Technology | Version | Purpose |
-| :--- | :--- | :---: | :--- |
-| **Frontend Framework** | React | 19 | Component-based UI |
-| **Build Tool** | Vite | 8 | Fast HMR and bundling |
-| **Styling** | Tailwind CSS | 3.4 | Utility-first styling |
-| **State Management** | Zustand | 5 | Global client state |
-| **Server State** | TanStack Query | 5 | Async data + caching |
-| **Animations** | Framer Motion | 12 | Premium UI transitions |
-| **Forms** | React Hook Form + Zod | 7 / 4 | Validation and forms |
-| **Charts** | Recharts | 3 | Analytics visualizations |
-| **Drag & Drop** | dnd-kit | 6 | Kanban workflow |
-| **Backend Runtime** | Node.js + Express | 18+ / 4 | REST API server |
-| **Real-time** | Socket.io | 4 | Live event streaming |
-| **Authentication** | JWT (access + refresh) | 9 | Secure token auth |
-| **Database ORM** | Mongoose | 8 | MongoDB schema and queries |
-| **Primary Database** | MongoDB Atlas | 6+ | Document storage |
-| **Email** | Nodemailer | 8 | Transactional email |
-| **Rate Limiting** | express-rate-limit | 7 | API abuse prevention |
-| **Security** | Helmet | 7 | HTTP security headers |
-| **File Uploads** | Multer | 1.4 | Multipart form data |
-| **AI Framework** | Django + DRF | 5 / 3.14 | AI REST microservice |
-| **AI Provider** | Google Gemini | — | FlowBot intelligence |
-| **Python Server** | Gunicorn | 21 | Production WSGI server |
-| **Static Files** | WhiteNoise | 6 | Django static serving |
-| **AI Database** | SQLite | — | AI service local database |
-
----
-
-## 📁 Project Structure
+## Repository Structure
 
 ```text
-flowgen/
-├── render.yaml                ← Multi-service Render deployment blueprint
-├── start-dev.bat             ← Windows one-command dev launcher
-├── .gitignore                ← Root gitignore (all services)
-│
-├── client/                   ← ⚛️ React + Vite Frontend
-│   ├── src/
-│   │   ├── components/       ← Reusable UI components
-│   │   ├── pages/
-│   │   │   ├── auth/         ← Login, register, reset
-│   │   │   ├── org/          ← Org Admin pages
-│   │   │   ├── hr/           ← HR pages
-│   │   │   ├── employee/     ← Employee pages
-│   │   │   ├── intern/        ← Intern pages
-│   │   │   ├── landing/      ← Public landing page
-│   │   │   └── shared/       ← Shared pages
-│   │   ├── store/            ← Zustand global state
-│   │   ├── lib/              ← Axios, query client, utils
-│   │   ├── router/           ← React Router v7 config
-│   │   └── utils/            ← Utility helpers
-│   ├── .env.example
-│   ├── vercel.json
-│   └── vite.config.js
-│
-├── server/                   ← 🟢 Node.js / Express backend
-│   ├── src/
-│   │   ├── app.js            ← Express app setup
-│   │   ├── index.js          ← Entry point (HTTP + Socket.io)
-│   │   ├── config/           ← DB, socket, environment config
-│   │   ├── controllers/      ← Business logic handlers
-│   │   ├── middleware/       ← Auth, rate-limit, tenant, error
-│   │   ├── models/           ← Mongoose schemas
-│   │   ├── routes/           ← 19 API route groups
-│   │   ├── services/         ← Email, AI bridge, notifications
-│   │   ├── templates/        ← HTML email templates
-│   │   ├── utils/            ← Cron jobs and helpers
-│   │   └── validators/       ← Zod request validators
-│   ├── seed/
-│   │   ├── seed.js           ← Populate DB with demo organizations
-│   │   └── clear.js          ← Wipe seed data
-│   ├── uploads/
-│   │   └── .gitkeep
-│   ├── .env.example
-│   └── package.json
-│
-└── ai-service/               ← 🐍 Python / Django AI microservice
-    ├── flowgen_ai/           ← Django settings
-    ├── ai_chat/              ← FlowBot chat endpoints
-    ├── ai_assistant/         ← AI assistant logic
-    ├── analytics_ml/         ← ML analytics module
-    ├── manage.py
-    ├── requirements.txt
-    ├── Procfile
-    ├── .env.example
-    └── .gitignore
+Flowgen/
+├── client/          React and Vite frontend
+├── server/          Node.js and Express API
+├── ai-service/      Django AI and chat service
+├── render.yaml      Render service blueprint
+├── start-dev.bat    Windows development launcher
+└── .gitignore
 ```
 
----
+## Prerequisites
 
-## 🔌 API Overview
+- Node.js 18 or later
+- npm
+- MongoDB 6 or MongoDB Atlas
+- Python 3.10 or later
+- Git
 
-All endpoints are prefixed with `/api/v1`. Authentication is handled via `Authorization: Bearer <token>` or an `HttpOnly` cookie.
+## Installation
 
-```mermaid
-graph LR
-    subgraph PUBLIC["🔓 Public"]
-        P1["/auth/register"]
-        P2["/auth/login"]
-        P3["/auth/refresh"]
-        P4["/auth/forgot-password"]
-        P5["/health"]
-    end
-
-    subgraph PROTECTED["🔐 Protected (JWT required)"]
-        subgraph ORG_R["Org"]
-            R1["/org"]
-            R2["/members"]
-            R3["/analytics"]
-        end
-        subgraph TEAM_R["Workforce"]
-            R4["/teams"]
-            R5["/attendance"]
-            R6["/meetings"]
-            R7["/alerts"]
-        end
-        subgraph WORK_R["Work"]
-            R8["/projects"]
-            R9["/tasks"]
-            R10["/sprints"]
-        end
-        subgraph COMM_R["Communication"]
-            R11["/messages"]
-            R12["/chat"]
-            R13["/notifications"]
-        end
-        subgraph OTHER_R["Other"]
-            R14["/resources"]
-            R15["/learning"]
-            R16["/onboarding"]
-            R17["/user"]
-            R18["/ai"]
-        end
-    end
-```
-
-| Group | Routes | Description |
-| :--- | :--- | :--- |
-| **Auth** | `/auth/*` | Register, login, refresh, password reset |
-| **Organization** | `/org/*` | Org CRUD and settings |
-| **Members** | `/members/*` | Invite and manage members |
-| **Analytics** | `/analytics/*` | Business statistics and reports |
-| **Teams** | `/teams/*` | Team creation and assignment |
-| **Projects** | `/projects/*` | Project management |
-| **Tasks** | `/tasks/*` | Kanban task workflow |
-| **Sprints** | `/sprints/*` | Sprint planning |
-| **Attendance** | `/attendance/*` | Check-in/out and attendance tracking |
-| **Meetings** | `/meetings/*` | Meeting scheduling and updates |
-| **Alerts** | `/alerts/*` | Smart HR and workflow alerts |
-| **Messages** | `/messages/*` | Direct messages |
-| **Chat** | `/chat/*` | Real-time group/team chat |
-| **Notifications** | `/notifications/*` | Notification log |
-| **Resources** | `/resources/*` | Company resource library |
-| **Learning** | `/learning/*` | Intern learning paths |
-| **Onboarding** | `/onboarding/*` | New member onboarding |
-| **User** | `/user/*` | Profile and account settings |
-| **AI** | `/ai/*` | FlowBot integration and AI requests |
-
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-| Requirement | Version | Download |
-| :--- | :--- | :--- |
-| **Node.js** | 18+ | [nodejs.org](https://nodejs.org) |
-| **MongoDB** | 6+ | [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) or [Community](https://www.mongodb.com/try/download/community) |
-| **Python** | 3.10+ | [python.org](https://www.python.org/downloads/) |
-| **Git** | Any | [git-scm.com](https://git-scm.com/downloads) |
-
-### Installation
+Clone the repository and install dependencies for each application:
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/dolendx7/Flowgen.git
 cd Flowgen
-```
 
-**Backend (Node.js)**
-```bash
 cd server
 npm install
 cp .env.example .env
-# Edit .env and set MONGODB_URI and JWT secrets
-npm run seed   # optional demo data
-```
 
-**Frontend (React)**
-```bash
 cd ../client
 npm install
 cp .env.example .env
-# Edit .env and set VITE_API_BASE_URL=http://localhost:5000/api/v1
-```
 
-**AI Service (Python)**
-```bash
 cd ../ai-service
 python -m venv venv
-
-# Windows
-venv\Scripts\activate
-
-# macOS / Linux
-source venv/bin/activate
-
 pip install -r requirements.txt
 cp .env.example .env
-# Edit .env and set GEMINI_API_KEY and NODE_BACKEND_API_KEY
 python manage.py migrate
 ```
 
-### Running in Development
+On Windows, activate the virtual environment with:
 
-**Option 1 — Windows one-click**
-```bash
-start-dev.bat
+```bat
+venv\Scripts\activate
 ```
 
-**Option 2 — Manual**
+On macOS or Linux, activate it with:
+
 ```bash
-# Terminal 1 - Backend API
-cd server && npm run dev
-
-# Terminal 2 - Frontend
-cd client && npm run dev
-
-# Terminal 3 - AI Service
-cd ai-service && python manage.py runserver 8000
+source venv/bin/activate
 ```
 
-### Local URLs
+## Environment Configuration
 
-| Service | URL | Description |
-| :--- | :--- | :--- |
-| **Frontend** | http://localhost:5173 | React app |
-| **Backend API** | http://localhost:5000 | Express REST API |
-| **AI Service** | http://localhost:8000 | Django AI service |
-| **Health Check** | http://localhost:5000/health | API status |
+### Frontend
 
----
-
-## 🔑 Environment Variables
-
-### `client/.env`
+Create `client/.env` from `client/.env.example`:
 
 ```env
 VITE_API_BASE_URL=http://localhost:5000/api/v1
 VITE_SOCKET_URL=http://localhost:5000
 ```
 
-### `server/.env`
+### Backend
 
-| Variable | Example | Required |
-| :--- | :--- | :---: |
-| `PORT` | `5000` | ✅ |
-| `NODE_ENV` | `production` | ✅ |
-| `MONGODB_URI` | `mongodb+srv://...` | ✅ |
-| `JWT_ACCESS_SECRET` | random 64-char string | ✅ |
-| `JWT_REFRESH_SECRET` | random 64-char string | ✅ |
-| `JWT_ACCESS_EXPIRES` | `15m` | ✅ |
-| `JWT_REFRESH_EXPIRES` | `7d` | ✅ |
-| `CLIENT_URL` | `https://flowgen.vercel.app` | ✅ |
-| `AI_SERVICE_URL` | `https://flowgen-ai.onrender.com` | ✅ |
-| `SMTP_HOST` | `smtp.gmail.com` | ✅ |
-| `SMTP_PORT` | `587` | ✅ |
-| `SMTP_USER` | `your@gmail.com` | ✅ |
-| `SMTP_PASS` | Gmail app password | ✅ |
-| `NODE_BACKEND_API_KEY` | shared secret with AI | ✅ |
-| `RAZORPAY_KEY_SECRET` | from Razorpay dashboard | ⚠️ Optional |
-| `BILLING_SIMULATE` | `true` | ✅ |
+Create `server/.env` from `server/.env.example` and configure at least:
 
-### `ai-service/.env`
-
-| Variable | Example | Required |
-| :--- | :--- | :---: |
-| `SECRET_KEY` | Django secret key | ✅ |
-| `DEBUG` | `False` | ✅ |
-| `ALLOWED_HOSTS` | `*.onrender.com` | ✅ |
-| `GEMINI_API_KEY` | Google AI Studio key | ✅ |
-| `NODE_BACKEND_URL` | `https://flowgen-api.onrender.com/api/v1` | ✅ |
-| `NODE_BACKEND_API_KEY` | must match server | ✅ |
-| `CORS_ALLOWED_ORIGINS` | `https://flowgen.vercel.app` | ✅ |
-| `OPENAI_API_KEY` | optional fallback | ⚠️ Optional |
-
----
-
-## 🚢 Deployment
-
-```mermaid
-graph LR
-    GH[("📦 GitHub Repo")]
-
-    GH -->|"client/"| VR["🔺 Vercel\nFrontend SPA"]
-    GH -->|"render.yaml"| RD["🟣 Render\nNode API"]
-    GH -->|"render.yaml"| RA["🟣 Render\nDjango AI"]
-
-    RD <-->|"mongoose"| MDB[("🍃 MongoDB Atlas")]
-    RD <-->|"internal API"| RA
-    VR -->|"HTTPS REST + WS"| RD
-
-    style GH fill:#1E293B,stroke:#64748B,color:#CBD5E1
-    style VR fill:#0A0A0A,stroke:#FFFFFF,color:#FFFFFF
-    style RD fill:#1A0F2E,stroke:#46E3B7,color:#46E3B7
-    style RA fill:#1A0F2E,stroke:#46E3B7,color:#46E3B7
-    style MDB fill:#0A1F0A,stroke:#4ADE80,color:#4ADE80
+```env
+PORT=5000
+NODE_ENV=development
+MONGODB_URI=mongodb://127.0.0.1:27017/flowgen
+JWT_ACCESS_SECRET=replace-with-a-random-secret
+JWT_REFRESH_SECRET=replace-with-a-random-secret
+CLIENT_URL=http://localhost:5173
+AI_SERVICE_URL=http://localhost:8000
+NODE_BACKEND_API_KEY=replace-with-a-shared-secret
 ```
 
-### Step-by-step deployment
+SMTP settings are required for email-dependent features. Razorpay and billing settings are optional when simulated billing is enabled.
 
-```mermaid
-sequenceDiagram
-    participant Dev as 👨‍💻 Developer
-    participant GH as GitHub
-    participant VR as Vercel (Frontend)
-    participant RD as Render (API + AI)
-    participant MDB as MongoDB Atlas
+### AI Service
 
-    Dev->>GH: git push main
-    Dev->>MDB: Create cluster + get URI
+Create `ai-service/.env` from `ai-service/.env.example` and configure:
 
-    Dev->>VR: Import GitHub repo
-    VR->>VR: Auto-detect Vite project in client/
-    Dev->>VR: Set env vars (VITE_API_BASE_URL, VITE_SOCKET_URL)
-    VR->>VR: npm run build → deploy
-    VR-->>Dev: ✅ https://your-app.vercel.app
-
-    Dev->>RD: New Blueprint → import render.yaml
-    RD->>RD: Deploy flowgen-server (Node)
-    RD->>RD: Deploy flowgen-ai-service (Django)
-    Dev->>RD: Set secret env vars in dashboard
-    RD-->>Dev: ✅ https://flowgen-server.onrender.com
-    RD-->>Dev: ✅ https://flowgen-ai.onrender.com
-
-    Dev->>VR: Update VITE_API_BASE_URL → Render URL
-    VR->>VR: Redeploy
+```env
+SECRET_KEY=replace-with-a-django-secret
+DEBUG=False
+ALLOWED_HOSTS=localhost,127.0.0.1
+NODE_BACKEND_URL=http://localhost:5000/api/v1
+NODE_BACKEND_API_KEY=the-same-secret-used-by-the-backend
+CORS_ALLOWED_ORIGINS=http://localhost:5173
+GEMINI_API_KEY=optional-google-ai-api-key
 ```
 
-### Platform configuration
+Never commit real secrets or `.env` files.
 
-| Service | Platform | Build Command | Start Command | Key Env Vars |
-| :--- | :--- | :--- | :--- | :--- |
-| **Frontend** | Vercel | `npm run build` | Vercel handles it | `VITE_API_BASE_URL`, `VITE_SOCKET_URL` |
-| **Node API** | Render | `npm install --production` | `node src/index.js` | `MONGODB_URI`, `JWT_*`, `CLIENT_URL`, `AI_SERVICE_URL` |
-| **Django AI** | Render | `pip install -r requirements.txt && python manage.py migrate` | `gunicorn flowgen_ai.wsgi:application` | `SECRET_KEY`, `GEMINI_API_KEY`, `NODE_BACKEND_*` |
-| **Database** | MongoDB Atlas | managed | managed | Whitelist `0.0.0.0/0` |
+## Running Locally
 
-> 💡 Free-tier tip: On Render, services sleep after 15 minutes of inactivity. Use [cron-job.org](https://cron-job.org) to ping `/health` every 14 minutes and keep it alive.
->
-> 💡 Render Blueprint: A `render.yaml` is included at the project root. On Render, create a new Blueprint and point it to this repo — both services will be detected automatically.
+### Windows
 
----
+From the repository root:
 
-## 🌊 Data Flow
-
-### Authentication Flow
-
-```mermaid
-sequenceDiagram
-    participant User
-    participant Client as React Client
-    participant API as Express API
-    participant DB as MongoDB
-
-    User->>Client: Enter credentials
-    Client->>API: POST /api/v1/auth/login
-    API->>DB: Find user by email
-    DB-->>API: User document
-    API->>API: bcrypt.compare(password)
-    API->>API: Sign accessToken (15m) + refreshToken (7d)
-    API-->>Client: Set HttpOnly cookie + return accessToken
-    Client->>Client: Store accessToken in Zustand
-    Client-->>User: Redirect to role portal
-
-    Note over Client,API: Subsequent requests
-    Client->>API: Request + Authorization: Bearer <token>
-    API->>API: Verify JWT → extract userId + role
-    API-->>Client: Protected resource
-
-    Note over Client,API: Token refresh
-    Client->>API: POST /api/v1/auth/refresh (cookie)
-    API->>API: Verify refreshToken → issue new accessToken
-    API-->>Client: New accessToken
+```bat
+start-dev.bat
 ```
 
-### Real-Time Event Flow
+The script starts the Django AI service, Express API, and Vite frontend in separate terminal windows.
 
-```mermaid
-sequenceDiagram
-    participant EmpA as 👷 Employee A
-    participant SKT as Socket.io Gateway
-    participant API as Express API
-    participant EmpB as 👷 Employee B
-    participant HR as 🧑‍💼 HR Manager
+### Manual startup
 
-    EmpA->>SKT: Connect (auth via cookie)
-    EmpB->>SKT: Connect
-    HR->>SKT: Connect
+Start each service in a separate terminal:
 
-    EmpA->>API: POST /api/v1/attendance/checkin
-    API->>SKT: emit("attendance:checkin", payload)
-    SKT->>HR: ✅ Live attendance update
-    SKT->>EmpA: ✅ Confirmation
-
-    EmpA->>SKT: emit("chat:message", {room, text})
-    SKT->>EmpB: 📩 New message (same team room)
+```bash
+cd server
+npm run dev
 ```
 
----
+```bash
+cd client
+npm run dev
+```
 
-## 🎭 Test Accounts
+```bash
+cd ai-service
+python manage.py runserver 8000
+```
 
-The repository includes seed data for demo organizations. Run `npm run seed` in the `server/` directory first.
+Local addresses:
 
-> All credentials are documented in `Dumy_Data.md` and are intended for local demo/testing only.
+| Service | URL |
+| --- | --- |
+| Frontend | http://localhost:5173 |
+| Backend | http://localhost:5000 |
+| API health check | http://localhost:5000/health |
+| AI service | http://localhost:8000 |
 
-### Organization: TCS (Demo)
+## Optional Seed Data
 
-| Role | Name | Email | Password |
-| :--- | :--- | :--- | :--- |
-| 👑 **Org Admin** | Mokshil | `mokshil@tcs.flowgen.app` | `@#$Mokshil123` |
-| 🧑‍💼 **HR Manager** | Dolen | `dolen@tcs.flowgen.app` | `@#$Dolen123` |
-| 👷 **Employee** | Rahul | `rahul@tcs.flowgen.app` | `@#$Rahul123` |
-| 🎓 **Intern** | Alex | `alex@tcs.flowgen.app` | `@#$Alex123` |
+The server seed script is available for local demonstration data:
 
-> Alias emails also work: `admin@tcs.flowgen.app`, `hr@tcs.flowgen.app`, `intern@tcs.flowgen.app`
+```bash
+cd server
+npm run seed
+```
 
----
+Seed data may replace existing local database contents. Review `server/seed/seed.js` before running it.
 
-## 🤝 Contributing
+## Screenshots
 
-1. **Fork** the repository
-2. Create a feature branch: `git checkout -b feature/amazing-feature`
-3. Commit your changes: `git commit -m 'feat: add amazing feature'`
-4. Push the branch: `git push origin feature/amazing-feature`
-5. Open a **Pull Request**
+The repository includes role-specific image assets in `client/public/images/`; dedicated screenshots of the running application are not included yet.
 
-### Commit Convention
+## Deployment
 
-| Prefix | Use case |
-| :--- | :--- |
-| `feat:` | New feature |
-| `fix:` | Bug fix |
-| `docs:` | Documentation changes |
-| `style:` | Code style only |
-| `refactor:` | Code restructure |
-| `test:` | Tests |
-| `chore:` | Build, tooling, or dependency updates |
+The repository includes:
 
----
+- `client/vercel.json` for frontend routing
+- `render.yaml` for the Node.js and Django services
+- `ai-service/Procfile` for Gunicorn startup
 
-## 📄 License
+Configure the environment variables documented in the `.env.example` files in the Vercel and Render dashboards. Set the frontend API and Socket.io URLs to the deployed backend URL.
 
-MIT © [FlowGen Team](LICENSE)
+## Future Improvements
 
----
+- Expand automated test coverage across frontend, API, and AI services
+- Add CI workflows for linting and builds
+- Add documented database migration and backup procedures
+- Add authenticated API integration tests
+- Replace demo-only billing behavior with a full payment integration
+- Add application screenshots and a small architecture guide
+- Document production security and secret-management procedures
 
-<div align="center">
+## Author
 
-Built with ❤️ by the FlowGen Team
-
-⭐ **Star this repo** if FlowGen helped you simplify your workforce operations.
-
-</div>
+**Dolen Doshi**  
+GitHub: [dolendx7](https://github.com/dolendx7)
